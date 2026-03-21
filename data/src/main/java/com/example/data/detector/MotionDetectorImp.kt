@@ -5,14 +5,17 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.util.Log
 import com.example.domain.detector.MotionDetector
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.math.sqrt
 
+@Singleton
 class MotionDetectorImp @Inject constructor(
     @ApplicationContext private val context: Context
 ) : MotionDetector {
@@ -48,6 +51,8 @@ class MotionDetectorImp @Inject constructor(
             return@callbackFlow
         }
 
+        trySend(0)
+
         val sensorListener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val x = event.values[0]
@@ -57,6 +62,7 @@ class MotionDetectorImp @Inject constructor(
                 val magnitude = sqrt((x * x + y * y + z * z).toDouble())
                 val motion = (magnitude - SensorManager.GRAVITY_EARTH).toInt().coerceAtLeast(0)
 
+                Log.d("DETECTOR", motion.toString())
                 trySend(motion)
             }
 

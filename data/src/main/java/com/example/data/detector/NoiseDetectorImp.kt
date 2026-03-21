@@ -3,18 +3,23 @@ package com.example.data.detector
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
+import android.util.Log
 import com.example.domain.detector.NoiseDetector
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.io.File
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class NoiseDetectorImp @Inject constructor(
     @ApplicationContext private val context: Context
 ) : NoiseDetector {
 
     private var mediaRecorder: MediaRecorder? = null
+    private var outputFile: File? = null
     private var isListening = false
 
     override fun startListening() {
@@ -29,7 +34,9 @@ class NoiseDetectorImp @Inject constructor(
             setAudioSource(MediaRecorder.AudioSource.MIC)
             setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP)
             setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
-            setOutputFile("/dev/null")
+            val file = File.createTempFile("noise", ".3gp", context.cacheDir)
+            outputFile = file
+            setOutputFile(file.absolutePath)
             prepare()
             start()
         }
@@ -45,6 +52,8 @@ class NoiseDetectorImp @Inject constructor(
             release()
         }
         mediaRecorder = null
+        outputFile?.delete()
+        outputFile = null
         isListening = false
     }
 
@@ -56,6 +65,7 @@ class NoiseDetectorImp @Inject constructor(
             } else {
                 0
             }
+            Log.d("DETECTOR NOISE", db.toString())
             emit(db)
             delay(POLL_INTERVAL_MS)
         }

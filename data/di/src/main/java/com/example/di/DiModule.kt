@@ -1,9 +1,13 @@
 package com.example.di
 
 import com.example.data.SessionRepositoryImp
+import com.example.data.detector.MotionDetectorImp
 import com.example.data.detector.NoiseDetectorImp
 import com.example.data.network.RestClient
+import com.example.data.notifier.DistractionNotifierImp
+import com.example.domain.detector.MotionDetector
 import com.example.domain.detector.NoiseDetector
+import com.example.domain.notifier.DistractionNotifier
 import com.example.domain.repository.SessionRepository
 import dagger.Binds
 import dagger.Module
@@ -28,6 +32,16 @@ abstract class DiModule {
     abstract fun provideNoiseDetector(
         noiseDetectorImp: NoiseDetectorImp
     ): NoiseDetector
+
+    @Binds
+    abstract fun provideMotionDetector(
+        motionDetectorImp: MotionDetectorImp
+    ): MotionDetector
+
+    @Binds
+    abstract fun provideDistractionNotifier(
+        distractionNotifier: DistractionNotifierImp
+    ): DistractionNotifier
 
     companion object {
         @Provides

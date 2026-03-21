@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.example.domain.entity.DistractionType
 import com.example.domain.notifier.DistractionNotifier
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -20,10 +21,11 @@ class DistractionNotifierImp @Inject constructor(
         createNotificationChannel()
     }
 
-    override fun notify(reason: DistractionNotifier.Reason) {
+    override fun notify(reason: DistractionType) {
         val (title, message) = when (reason) {
-            DistractionNotifier.Reason.NOISE -> "Noise Detected" to "High noise level detected. Stay focused!"
-            DistractionNotifier.Reason.MOVEMENT -> "Movement Detected" to "Device movement detected. Stay focused!"
+            DistractionType.NOISE -> "Noise Detected" to "High noise level detected. Stay focused!"
+            DistractionType.MOTION -> "Movement Detected" to "Device movement detected. Stay focused!"
+            else -> { return }
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

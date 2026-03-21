@@ -1,10 +1,7 @@
 package com.example.domain.notifier
 
-interface DistractionNotifier {
-    fun notify(reason: Reason)
+import com.example.domain.entity.DistractionType
 
-    enum class Reason {
-        NOISE,
-        MOVEMENT
-    }
+interface DistractionNotifier {
+    fun notify(reason: DistractionType)
 }

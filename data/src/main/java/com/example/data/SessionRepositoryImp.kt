@@ -10,6 +10,7 @@ class SessionRepositoryImp @Inject constructor(
     private val restClient: RestClient
 ) : SessionRepository {
     override suspend fun syncSession(newSession: Session): Result<Unit> {
+
         return Result.Success(Unit)
     }
 }
