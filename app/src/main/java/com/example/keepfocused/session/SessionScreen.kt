@@ -28,6 +28,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -72,25 +74,44 @@ fun SessionScreen(
             if (uiState.isSessionActive) {
                 val minutes = uiState.elapsedSeconds / 60
                 val seconds = uiState.elapsedSeconds % 60
+                val timeText = "%02d:%02d".format(minutes, seconds)
                 Text(
-                    text = "%02d:%02d".format(minutes, seconds),
+                    text = timeText,
                     fontSize = 48.sp,
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.semantics {
+                        contentDescription = "Session timer: $minutes minutes and $seconds seconds"
+                    }
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = "Noise distractions: ${uiState.noiseCount}"
+                        }
+                    ) {
                         Text(text = "${uiState.noiseCount}", fontSize = 32.sp)
                         Text(text = "Noise", style = MaterialTheme.typography.bodySmall)
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = "Motion distractions: ${uiState.motionCount}"
+                        }
+                    ) {
                         Text(text = "${uiState.motionCount}", fontSize = 32.sp)
                         Text(text = "Motion", style = MaterialTheme.typography.bodySmall)
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = "Total distractions: ${uiState.noiseCount + uiState.motionCount}"
+                        }
+                    ) {
                         Text(
                             text = "${uiState.noiseCount + uiState.motionCount}",
                             fontSize = 32.sp
@@ -101,6 +122,11 @@ fun SessionScreen(
                 Spacer(modifier = Modifier.height(48.dp))
             }
 
+            val buttonDescription = when {
+                uiState.isLoading -> "Saving session"
+                uiState.isSessionActive -> "Stop session"
+                else -> "Start session"
+            }
             Button(
                 onClick = {
                     if (!uiState.isLoading) {
@@ -111,7 +137,9 @@ fun SessionScreen(
                         }
                     }
                 },
-                modifier = Modifier.size(200.dp),
+                modifier = Modifier
+                    .size(200.dp)
+                    .semantics { contentDescription = buttonDescription },
                 shape = CircleShape,
                 enabled = !uiState.isLoading,
                 colors = ButtonDefaults.buttonColors(
