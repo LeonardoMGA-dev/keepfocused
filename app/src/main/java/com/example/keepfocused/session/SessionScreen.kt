@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -79,14 +80,17 @@ fun SessionScreen(
 
             Button(
                 onClick = {
-                    if (!uiState.isSessionActive) {
-                        onIntent(SessionIntent.Start)
-                    } else {
-                        onIntent(SessionIntent.Stop)
+                    if (!uiState.isLoading) {
+                        if (!uiState.isSessionActive) {
+                            onIntent(SessionIntent.Start)
+                        } else {
+                            onIntent(SessionIntent.Stop)
+                        }
                     }
                 },
                 modifier = Modifier.size(200.dp),
                 shape = CircleShape,
+                enabled = !uiState.isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (uiState.isSessionActive) {
                         MaterialTheme.colorScheme.error
@@ -95,10 +99,17 @@ fun SessionScreen(
                     }
                 )
             ) {
-                Text(
-                    text = if (uiState.isSessionActive) "Stop" else "Start",
-                    fontSize = 24.sp
-                )
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(48.dp),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text(
+                        text = if (uiState.isSessionActive) "Stop" else "Start",
+                        fontSize = 24.sp
+                    )
+                }
             }
         }
     }
