@@ -1,6 +1,6 @@
 package com.example.data.network.dto
 
-data class SyncSessionDto(
+data class SaveSessionDto(
     val id: String? = null,
     val duration: Int,
     val noiseDetectionCount: Int,

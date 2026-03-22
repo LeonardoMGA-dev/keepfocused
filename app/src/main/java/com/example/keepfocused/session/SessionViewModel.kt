@@ -9,7 +9,7 @@ import com.example.domain.usecase.MonitorDistractionUseCase
 import com.example.domain.usecase.NotifyDistractionUseCase
 import com.example.domain.usecase.StartDistractionDetectionUseCase
 import com.example.domain.usecase.StopDistractionDetectionUseCase
-import com.example.domain.usecase.SyncSessionUseCase
+import com.example.domain.usecase.SaveSessionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +27,7 @@ class SessionViewModel @Inject constructor(
     private val monitorDistractionUseCase: MonitorDistractionUseCase,
     private val startDistractionDetectionUseCase: StartDistractionDetectionUseCase,
     private val stopDistractionDetectionUseCase: StopDistractionDetectionUseCase,
-    private val syncSessionUseCase: SyncSessionUseCase,
+    private val saveSessionUseCase: SaveSessionUseCase,
     private val notifyDistractionUseCase: NotifyDistractionUseCase,
 ) : ViewModel() {
 
@@ -54,7 +54,7 @@ class SessionViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val result = startDistractionDetectionUseCase()
             if (result is Result.Error) {
-                return@launch _event.emit(SessionEvent.Error(result.e.message.orEmpty()))
+                return@launch _event.emit(SessionEvent.Toast(result.e.message.orEmpty()))
             }
             _uiState.update {
                 it.copy(
@@ -91,7 +91,7 @@ class SessionViewModel @Inject constructor(
             stopDistractionDetectionUseCase()
             _uiState.update { it.copy(isSessionActive = false, isLoading = true) }
             val state = _uiState.value
-            val result = syncSessionUseCase(
+            val result = saveSessionUseCase(
                 Session(
                     duration = state.elapsedSeconds.toInt(),
                     noiseDetectionCount = state.noiseCount,
@@ -99,8 +99,9 @@ class SessionViewModel @Inject constructor(
                 )
             )
             _uiState.update { it.copy(isLoading = false) }
-            if (result is Result.Error) {
-                _event.emit(SessionEvent.Error(result.e.message.orEmpty()))
+            when (result) {
+                is Result.Error -> _event.emit(SessionEvent.Toast("Ups! Session not saved"))
+                is Result.Success -> _event.emit(SessionEvent.Toast("Session saved!"))
             }
         }
     }

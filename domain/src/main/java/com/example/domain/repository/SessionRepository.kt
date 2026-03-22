@@ -4,5 +4,5 @@ import com.example.domain.entity.Result
 import com.example.domain.entity.Session
 
 interface SessionRepository {
-    suspend fun syncSession(newSession: Session): Result<Unit>
+    suspend fun saveSession(newSession: Session): Result<Unit>
 }
