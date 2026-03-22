@@ -9,7 +9,7 @@ data class SessionUiState(
 )
 
 sealed interface SessionEvent {
-    data class Error(val message: String) : SessionEvent
+    data class Toast(val message: String) : SessionEvent
 }
 
 sealed interface SessionIntent {
