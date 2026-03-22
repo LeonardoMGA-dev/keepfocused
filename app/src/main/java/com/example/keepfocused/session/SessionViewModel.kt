@@ -105,4 +105,9 @@ class SessionViewModel @Inject constructor(
             }
         }
     }
+
+    override fun onCleared() {
+        super.onCleared()
+        stopDistractionDetectionUseCase()
+    }
 }

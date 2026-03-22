@@ -96,7 +96,6 @@ Unit tests exist for `MonitorDistractionUseCase` covering:
 - **Error UI**: Errors surface as Toasts. A proper inline error state or Snackbar with retry was deprioritized.
 - **UI tests**: Only domain-layer unit tests were written. Compose UI tests and integration tests were not included.
 - **Sensor calibration**: Noise/motion thresholds are hardcoded constants, not adaptive to the device or environment.
-- **ViewModel `onCleared` cleanup**: Not implemented; the session relies on the lifecycle observer in the UI layer to stop detectors.
 
 ---
 
