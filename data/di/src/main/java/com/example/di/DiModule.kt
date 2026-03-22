@@ -9,11 +9,13 @@ import com.example.domain.detector.MotionDetector
 import com.example.domain.detector.NoiseDetector
 import com.example.domain.notifier.DistractionNotifier
 import com.example.domain.repository.SessionRepository
+import com.example.data.network.FakeInterceptor
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
@@ -47,8 +49,13 @@ abstract class DiModule {
         @Provides
         @Singleton
         fun provideRestClient(): RestClient {
+            val client = OkHttpClient.Builder()
+                .addInterceptor(FakeInterceptor())
+                .build()
+
             return Retrofit.Builder()
                 .baseUrl("https://mybackend.com/")
+                .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
                 .create(RestClient::class.java)
