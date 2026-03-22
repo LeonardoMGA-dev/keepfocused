@@ -11,7 +11,9 @@ import com.example.domain.usecase.StartDistractionDetectionUseCase
 import com.example.domain.usecase.StopDistractionDetectionUseCase
 import com.example.domain.usecase.SyncSessionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -37,6 +39,8 @@ class SessionViewModel @Inject constructor(
     private val _event = MutableSharedFlow<SessionEvent>()
     val event = _event.asSharedFlow()
 
+    private var timerJob: Job? = null
+
     fun onIntent(intent: SessionIntent) {
         viewModelScope.launch(Dispatchers.IO) {
             when (intent) {
@@ -56,8 +60,15 @@ class SessionViewModel @Inject constructor(
                 it.copy(
                     isSessionActive = true,
                     noiseCount = 0,
-                    motionCount = 0
+                    motionCount = 0,
+                    elapsedSeconds = 0
                 )
+            }
+            timerJob = viewModelScope.launch {
+                while (true) {
+                    delay(1000)
+                    _uiState.update { it.copy(elapsedSeconds = it.elapsedSeconds + 1) }
+                }
             }
             monitorDistractionUseCase().collect {
                 if (it is Result.Success) {
@@ -76,13 +87,15 @@ class SessionViewModel @Inject constructor(
 
     private fun stopSession() {
         viewModelScope.launch(Dispatchers.IO) {
+            timerJob?.cancel()
             stopDistractionDetectionUseCase()
             _uiState.update { it.copy(isSessionActive = false, isLoading = true) }
+            val state = _uiState.value
             val result = syncSessionUseCase(
                 Session(
-                    duration = 0,
-                    noiseDetectionCount = _uiState.value.noiseCount,
-                    motionDetectionCount = _uiState.value.motionCount
+                    duration = state.elapsedSeconds.toInt(),
+                    noiseDetectionCount = state.noiseCount,
+                    motionDetectionCount = state.motionCount
                 )
             )
             _uiState.update { it.copy(isLoading = false) }

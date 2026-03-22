@@ -5,6 +5,7 @@ data class SessionUiState(
     val isSessionActive: Boolean,
     val noiseCount: Int = 0,
     val motionCount: Int = 0,
+    val elapsedSeconds: Long = 0,
 )
 
 sealed interface SessionEvent {

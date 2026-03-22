@@ -55,6 +55,14 @@ fun SessionScreen(
             verticalArrangement = Arrangement.Center
         ) {
             if (uiState.isSessionActive) {
+                val minutes = uiState.elapsedSeconds / 60
+                val seconds = uiState.elapsedSeconds % 60
+                Text(
+                    text = "%02d:%02d".format(minutes, seconds),
+                    fontSize = 48.sp,
+                    style = MaterialTheme.typography.headlineLarge
+                )
+                Spacer(modifier = Modifier.height(24.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
